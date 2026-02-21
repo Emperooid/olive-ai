@@ -18,7 +18,7 @@ type AppAction =
   | { type: 'UPDATE_ACCESSIBILITY'; payload: AppState['accessibility'] };
 
 const initialState: AppState = {
-  currentScreen: 'splash',
+  currentScreen: 'auth', // Start with auth instead of splash since splash is managed separately
   isOffline: false,
   accessibility: {
     isVoiceEnabled: false,

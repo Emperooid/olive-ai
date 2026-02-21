@@ -27,12 +27,13 @@ function AppContent() {
       if (isAuthenticated && currentScreen !== 'main') {
         console.log('User is authenticated, navigating to main');
         setCurrentScreen('main');
-      } else if (!isAuthenticated && currentScreen !== 'auth') {
+      } else if (!isAuthenticated && !['auth', 'login', 'register'].includes(currentScreen)) {
+        // Only set to auth if not already on an auth-related screen
         console.log('User not authenticated, navigating to auth');
         setCurrentScreen('auth');
       }
     }
-  }, [loading, isAuthenticated, showSplash, currentScreen]);
+  }, [loading, isAuthenticated, showSplash]); // Removed currentScreen from dependencies to prevent loops
 
   const handleSplashFinish = () => {
     console.log('Splash finished - transitioning to app');
@@ -44,18 +45,14 @@ function AppContent() {
 
   const handleLogin = () => {
     console.log('handleLogin called, current screen:', currentScreen);
-    if (currentScreen !== 'login') {
-      console.log('Setting screen to login');
-      setCurrentScreen('login');
-    }
+    console.log('Setting screen to login');
+    setCurrentScreen('login');
   };
 
   const handleSignUp = () => {
     console.log('handleSignUp called, current screen:', currentScreen);
-    if (currentScreen !== 'register') {
-      console.log('Setting screen to register');
-      setCurrentScreen('register');
-    }
+    console.log('Setting screen to register');
+    setCurrentScreen('register');
   };
 
   const handleBackToAuth = () => {
@@ -90,14 +87,19 @@ function AppContent() {
 
   // Authentication screens
   if (!isAuthenticated) {
+    console.log('Rendering auth flow - currentScreen:', currentScreen);
+    
     if (currentScreen === 'login') {
+      console.log('Rendering LoginForm');
       return <LoginForm onBack={handleBackToAuth} onLoginSuccess={handleLoginSuccess} />;
     }
 
     if (currentScreen === 'register') {
+      console.log('Rendering RegisterForm');
       return <RegisterForm onBack={handleBackToAuth} onRegisterSuccess={handleLoginSuccess} />;
     }
 
+    console.log('Rendering AuthScreen');
     return <AuthScreen onLogin={handleLogin} onSignUp={handleSignUp} />;
   }
 

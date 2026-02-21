@@ -44,7 +44,11 @@ export function Input({
         editable={!disabled}
         placeholderTextColor={COLORS.gray[400]}
       />
-      {error && <Text style={[styles.error, errorStyle]}>{error}</Text>}
+      {error && (
+        <Text style={[styles.error, errorStyle]}>
+          {typeof error === 'string' ? error : JSON.stringify(error)}
+        </Text>
+      )}
     </View>
   );
 }

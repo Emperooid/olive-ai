@@ -12,7 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
-import { validateEmail, validatePassword } from '../utils';
+import { validateEmail, validatePassword, validatePhone } from '../utils';
 import { Button, Input } from '../components/ui';
 import { COLORS, ERROR_MESSAGES } from '../constants';
 
@@ -29,10 +29,8 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
     email: '',
     phone: '',
     password: '',
-    confirmPassword: '',
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -40,7 +38,7 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
   };
 
   const validateForm = () => {
-    const { name, email, password, confirmPassword } = formData;
+    const { name, email, phone, password } = formData;
 
     if (!name.trim()) {
       Alert.alert('Error', 'Please enter your full name');
@@ -57,6 +55,16 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
       return false;
     }
 
+    if (!phone.trim()) {
+      Alert.alert('Error', 'Please enter your phone number');
+      return false;
+    }
+
+    if (!validatePhone(phone)) {
+      Alert.alert('Error', 'Please enter a valid Nigerian phone number (e.g., +2348012345678 or 08012345678)');
+      return false;
+    }
+
     if (!password) {
       Alert.alert('Error', 'Please enter a password');
       return false;
@@ -64,11 +72,6 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
 
     if (!validatePassword(password)) {
       Alert.alert('Error', ERROR_MESSAGES.INVALID_PASSWORD);
-      return false;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
       return false;
     }
 
@@ -81,7 +84,7 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
     const success = await register({
       name: formData.name.trim(),
       email: formData.email.trim().toLowerCase(),
-      phone: formData.phone.trim() || undefined,
+      phone: formData.phone.trim(),
       password: formData.password,
     });
 
@@ -128,7 +131,7 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
             />
 
             <Input
-              label="Phone Number (Optional)"
+              label="Phone Number"
               placeholder="Enter your phone number"
               value={formData.phone}
               onChangeText={(value) => handleInputChange('phone', value)}
@@ -155,28 +158,11 @@ export default function RegisterForm({ onBack, onRegisterSuccess }: RegisterForm
               </TouchableOpacity>
             </View>
 
-            <View style={styles.passwordContainer}>
-              <Input
-                label="Confirm Password"
-                placeholder="Confirm your password"
-                value={formData.confirmPassword}
-                onChangeText={(value) => handleInputChange('confirmPassword', value)}
-                secureTextEntry={!showConfirmPassword}
-                style={styles.inputContainer}
-              />
-              <TouchableOpacity 
-                style={styles.passwordToggle}
-                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-              >
-                <Text style={styles.passwordToggleText}>
-                  {showConfirmPassword ? '🙈' : '👁️'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
             {error && (
               <View style={styles.errorContainer}>
-                <Text style={styles.errorText}>{error}</Text>
+                <Text style={styles.errorText}>
+                  {typeof error === 'string' ? error : JSON.stringify(error)}
+                </Text>
               </View>
             )}
 

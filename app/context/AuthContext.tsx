@@ -132,7 +132,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const result = await APIService.login({ email, password });
       
       if (!result.success || !result.data) {
-        dispatch({ type: 'SET_ERROR', payload: result.error || 'Login failed' });
+        const errorMsg = result.error || 'Login failed';
+        console.log('Login error - type:', typeof errorMsg, 'value:', errorMsg);
+        
+        // Ensure error is always a string
+        const safeErrorMsg = typeof errorMsg === 'string' ? errorMsg : 
+                           typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : 
+                           String(errorMsg);
+        
+        dispatch({ type: 'SET_ERROR', payload: safeErrorMsg });
         return false;
       }
 
@@ -152,7 +160,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return true;
     } catch (error) {
       console.error('Login error:', error);
-      dispatch({ type: 'SET_ERROR', payload: 'Login failed. Please try again.' });
+      const errorMsg = 'Login failed. Please try again.';
+      console.log('Login catch error - type:', typeof errorMsg, 'value:', errorMsg);
+      dispatch({ type: 'SET_ERROR', payload: errorMsg });
       return false;
     }
   };
@@ -164,7 +174,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const result = await APIService.register(userData);
       
       if (!result.success || !result.data) {
-        dispatch({ type: 'SET_ERROR', payload: result.error || 'Registration failed' });
+        const errorMsg = result.error || 'Registration failed';
+        console.log('Register error - type:', typeof errorMsg, 'value:', errorMsg);
+        
+        // Ensure error is always a string
+        const safeErrorMsg = typeof errorMsg === 'string' ? errorMsg : 
+                           typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : 
+                           String(errorMsg);
+        
+        dispatch({ type: 'SET_ERROR', payload: safeErrorMsg });
         return false;
       }
 
@@ -184,7 +202,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return true;
     } catch (error) {
       console.error('Registration error:', error);
-      dispatch({ type: 'SET_ERROR', payload: 'Registration failed. Please try again.' });
+      const errorMsg = 'Registration failed. Please try again.';
+      console.log('Register catch error - type:', typeof errorMsg, 'value:', errorMsg);
+      dispatch({ type: 'SET_ERROR', payload: errorMsg });
       return false;
     }
   };

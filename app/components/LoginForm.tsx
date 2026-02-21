@@ -65,7 +65,7 @@ export default function LoginForm({ onBack, onLoginSuccess }: LoginFormProps) {
             {error && (
               <View style={styles.errorContainer}>
                 <Text style={[styles.errorText, { fontSize: accessibility.textSize === 'large' ? 14 : 12 }]}>
-                  {error}
+                  {typeof error === 'string' ? error : JSON.stringify(error)}
                 </Text>
               </View>
             )}

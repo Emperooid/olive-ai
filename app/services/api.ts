@@ -38,6 +38,59 @@ apiClient.interceptors.response.use(
   }
 );
 
+// Helper to convert various API error shapes into a readable string
+function extractErrorMessage(error: any): string {
+  // axios error with response
+  const data = error?.response?.data;
+  if (!data) return error?.message || 'Request failed';
+
+  // If the API returned a simple string
+  if (typeof data === 'string') return data;
+
+  // Many Python/FastAPI backends include a `detail` field which can be a string, an object or an array
+  const detail = data.detail ?? data.error ?? null;
+  if (detail) {
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) {
+      // map array entries to sensible messages
+      return detail
+        .map((d) => {
+          if (!d) return '';
+          if (typeof d === 'string') return d;
+          if (typeof d === 'object') {
+            // common pydantic error shape: { loc, msg, type }
+            if (d.msg) return d.msg;
+            // try to stringify small objects
+            try {
+              return JSON.stringify(d);
+            } catch {
+              return String(d);
+            }
+          }
+          return String(d);
+        })
+        .filter(Boolean)
+        .join('; ');
+    }
+
+    if (typeof detail === 'object') {
+      if (detail.msg) return detail.msg as string;
+      try {
+        return JSON.stringify(detail);
+      } catch {
+        return String(detail);
+      }
+    }
+  }
+
+  // Fallback: try to stringify the response data
+  try {
+    return JSON.stringify(data);
+  } catch {
+    return 'An unknown error occurred';
+  }
+}
+
 export class APIService {
   // private static db = DatabaseService.getInstance(); // Temporarily disabled for web compatibility
 
@@ -45,26 +98,44 @@ export class APIService {
   static async register(userData: {
     email: string;
     password: string;
-    name?: string;
-    phone?: string;
+    name: string;
+    phone: string;
+    isPregnant?: boolean;
   }): Promise<APIResponse<{ user: User; token: string }>> {
     try {
-      const response = await apiClient.post('/users', userData);
-      
-      // Store user in local database
-      if (response.data?.user) {
-        // await this.db.saveUser(response.data.user); // Temporarily disabled for web compatibility
+      console.log('Sending registration data:', userData);
+      // Add default pregnancy status if not provided
+      const registrationData = {
+        ...userData,
+        isPregnant: userData.isPregnant ?? false
+      };
+      console.log('Final registration data:', registrationData);
+      const response = await apiClient.post('/users', registrationData);
+
+      const payload = response.data;
+
+      // If backend returned an explicit failure payload (even with 2xx), treat as failure
+      if (payload && (payload.success === false || payload.error || payload.detail)) {
+        return {
+          success: false,
+          error: typeof payload.error === 'string' ? payload.error : extractErrorMessage({ response: { data: payload } }),
+        };
+      }
+
+      // Store user in local database if present
+      if (payload?.user) {
+        // await this.db.saveUser(payload.user); // Temporarily disabled for web compatibility
         console.log('User storage temporarily disabled for web compatibility');
       }
-      
+
       return {
         success: true,
-        data: response.data,
+        data: payload,
       };
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Registration failed',
+        error: extractErrorMessage(error) || 'Registration failed',
       };
     }
   }
@@ -83,21 +154,29 @@ export class APIService {
           'Content-Type': 'multipart/form-data',
         },
       });
-      
+      const payload = response.data;
+
+      if (payload && (payload.success === false || payload.error || payload.detail)) {
+        return {
+          success: false,
+          error: typeof payload.error === 'string' ? payload.error : extractErrorMessage({ response: { data: payload } }),
+        };
+      }
+
       // Store user in local database
-      if (response.data?.user) {
-        // await this.db.saveUser(response.data.user); // Temporarily disabled for web compatibility
+      if (payload?.user) {
+        // await this.db.saveUser(payload.user); // Temporarily disabled for web compatibility
         console.log('User storage temporarily disabled for web compatibility');
       }
-      
+
       return {
         success: true,
-        data: response.data,
+        data: payload,
       };
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Login failed',
+        error: extractErrorMessage(error) || 'Login failed',
       };
     }
   }
@@ -128,7 +207,7 @@ export class APIService {
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Upload failed',
+        error: extractErrorMessage(error) || 'Upload failed',
       };
     }
   }
@@ -147,7 +226,7 @@ export class APIService {
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Search failed',
+        error: extractErrorMessage(error) || 'Search failed',
       };
     }
   }
@@ -163,7 +242,7 @@ export class APIService {
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Failed to get alternatives',
+        error: extractErrorMessage(error) || 'Failed to get alternatives',
       };
     }
   }
@@ -180,7 +259,7 @@ export class APIService {
     } catch (error: any) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Failed to send reminders',
+        error: extractErrorMessage(error) || 'Failed to send reminders',
       };
     }
   }
@@ -208,7 +287,7 @@ export class APIService {
     } catch (error: any) {
       return {
         success: false,
-        error: 'AI consultation failed',
+        error: extractErrorMessage(error) || 'AI consultation failed',
       };
     }
   }
