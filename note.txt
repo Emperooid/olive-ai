@@ -1,0 +1,269 @@
+Product Requirements Document (PRD)
+Safely-Mama AI — Your AI Health Partner for Safe Medication & Maternal Wellness
+
+1. Product Overview
+
+Product Name: Safely-Mama AI
+
+Tagline: Your AI Health Partner for Safe Medication & Maternal Wellness.
+
+Vision:
+To reduce fake drug usage and maternal health risks in Nigeria by providing an AI-powered guardian that verifies medications, monitors pregnancy safety, and delivers accessible healthcare guidance.
+
+Mission:
+Empower Nigerian women — especially pregnant women and people with disabilities — with trusted, accessible, and offline-capable health intelligence.
+
+2. Problem Statement
+
+Nigeria faces critical healthcare challenges:
+- High prevalence of counterfeit drugs.
+- High maternal mortality rates.
+- Limited healthcare accessibility.
+- Low health literacy.
+- Internet connectivity challenges.
+- Higher risk for disabled and visually impaired women.
+
+Users need:
+- A way to verify medication authenticity.
+- Pregnancy-safe drug guidance.
+- Accessible healthcare interaction.
+- Offline medical support.
+
+Safely-Mama AI acts as a digital health guardian addressing these issues.
+
+3. Target Users
+
+Primary Users:
+- Pregnant women
+- Women with disabilities (especially visually impaired)
+- Nursing mothers
+- Rural healthcare users
+- Elderly patients
+
+Secondary Users:
+- Caregivers
+- Family members
+- Community health workers
+- Pharmacists
+
+4. Goals & Success Metrics
+
+Business Goals:
+- Reduce exposure to counterfeit drugs.
+- Improve maternal safety awareness.
+- Increase healthcare accessibility.
+
+Product Goals:
+- Fast drug verification (<5 seconds).
+- Voice-first interaction support.
+- Offline functionality for key features.
+
+Success Metrics (Hackathon MVP):
+- Successful drug scan accuracy ≥ 80%
+- Voice interaction response time < 3s
+- Offline reminder reliability = 100%
+- Pregnancy risk detection functionality working
+
+5. Core Features
+
+5.1 Drug Authentication System (Guardian OCR)
+- Camera capture of drug packaging.
+- OCR text extraction.
+- Match against NAFDAC drug database.
+- Bayesian matching for blurry images or misspellings.
+
+5.2 Pregnancy Safety Filter
+- Accept pregnancy trimester input.
+- Cross-check medication with pregnancy risk database.
+- Display risk level (Safe, Caution, Dangerous).
+
+5.3 AI Symptom Triage (RAG-Based)
+- Retrieval-Augmented Generation pipeline.
+- Nigerian medical guidelines knowledge base.
+- Pregnancy-aware responses.
+
+5.4 Voice-First Interaction (Talk to Mama)
+- Speech-to-text input.
+- English and Nigerian Pidgin support.
+- Text-to-speech output.
+
+5.5 Offline-First Edge AI
+- Local medical database.
+- Medication reminders.
+- First aid advice.
+- SQLite local storage.
+
+5.6 Eve-Sync Dashboard
+- Pregnancy tracking.
+- Menstrual cycle tracking.
+- Drug safety integration.
+
+5.7 Caregiver Nudge System
+- SMS or WhatsApp alerts.
+- Medication tracking.
+
+5.8 Cost Comparison Feature (Optional)
+- Display price comparison.
+- Suggest generic alternatives.
+
+6. Accessibility Requirements
+- High contrast UI mode.
+- Large buttons.
+- Screen reader compatibility.
+- Haptic vibration alerts.
+- Voice navigation.
+
+7. User Flow
+
+Drug Verification Flow:
+1. Open app.
+2. Tap Scan Drug.
+3. Capture packaging.
+4. AI verifies authenticity.
+5. Show safety result.
+
+Voice Health Query Flow:
+1. Tap Talk to Mama.
+2. Speak symptom.
+3. AI processes request.
+4. Voice response.
+
+8. Non-Functional Requirements
+
+Performance:
+- Scan result < 5 seconds.
+- Voice response < 3 seconds.
+
+Security:
+- Health data encrypted.
+- Local data storage priority.
+
+Reliability:
+- Offline fallback for key features.
+
+9. MVP Scope
+
+Must Have:
+- Drug scan and verification.
+- Pregnancy safety filter.
+- Voice interaction.
+- Offline reminders.
+- Accessible UI.
+
+Nice to Have:
+- Caregiver alerts.
+- Cost comparison.
+- Full maternal tracking dashboard.
+
+10. Risks & Constraints
+- Limited NAFDAC dataset availability.
+- Medical liability concerns.
+- Voice recognition accuracy for Pidgin.
+- Internet limitations.
+
+11. Future Roadmap
+- Hospital integration.
+- Pharmacy partnerships.
+- AI maternal risk prediction.
+- Wearable health integration.
+- Regional language support.
+
+this is what the front end  project. this is the prd, i have started thebacked so help me build the frontend , ill send the backend readme file and the api end points for each end poitns i have made now and keep the spalsh but adjust the structure to make perfect send just like  a senior SE would.
+backend readme
+
+
+Prescription management and medication reminder system built with FastAPI, SQLite, and Firebase. Provides OCR prescription scanning, drug matching, generic alternatives, and medication tracking.
+
+## Features
+
+- **🛡️ Secure Authentication**: Email and Password-based login with **bcrypt** hashing.
+- **📄 Prescription OCR**: Scan and extract drugs from prescription images using Google Cloud Vision.
+- **💊 Drug Database**: Match prescriptions against local knowledge base or Emdex API.
+-  **🎁 Generic Alternatives**: Automated matching with generic versions to save costs.
+- **🕒 Smart Reminders**: Schedule medication reminders with compliance tracking via WhatsApp.
+- **☁️ Real-time Sync**: SQLite-based offline storage with Firebase real-time sync.
+- **🌍 Multi-language**: Support for English, Yoruba, Hausa, and Igbo.
+
+## Tech Stack
+
+- **Framework**: FastAPI
+- **Security**: Bcrypt (Password Hashing)
+- **Database**: SQLite (Primary) + Firebase Realtime DB (Sync)
+- **Deployment**: **Render (Free Tier)**
+- **APIs**: Google Cloud Vision, WhatsApp Cloud API, Emdex (Fallback to Mock)
+- **Server**: Uvicorn
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Python 3.11+
+- Firebase service account key (`firebase-credentials.json`)
+- Google Cloud credentials (`lifecare.json`)
+
+### Installation
+
+1. **Clone repository**
+```bash
+git clone <repo-url>
+cd Olive
+```
+
+2. **Install dependencies**
+```bash
+pip install -r requirements.txt
+```
+
+3. **Initialize database**
+```bash
+python scripts/init_db.py
+```
+
+4. **Running the Server**
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+**Interactive Docs**: `https://<your-url>.onrender.com/api/docs`
+
+## 🌍 Deployment (Render.com)
+
+This project is configured as a **Blueprint** for Render's Free Tier.
+
+1.  Connect your GitHub repo to Render.
+2.  Select **Blueprint** and point to `render.yaml`.
+3.  Configure your **Secret Files** on Render:
+    - `/etc/secrets/firebase-credentials.json`
+    - `/etc/secrets/lifecare.json`
+4.  The server will automatically boot and initialize the SQLite database in memory.
+
+## 📡 API Endpoints (Core)
+
+### Authentication
+- `POST /api/users/` - Register new user
+- `POST /api/users/login` - Login with Email/Password
+
+### Prescriptions & Drugs
+- `POST /api/prescriptions/{user_id}/upload` - Scan prescription image
+- `GET /api/drugs/search` - Search local drug database
+- `GET /api/drugs/{drug_name}/generics` - Get cheaper alternatives
+
+### Reminders
+- `POST /api/reminders/pending/send-all` - Trigger due reminders
+
+## 📦 Project Structure
+
+```
+app/
+├── routes/          # API Controllers
+├── services/        # Business Logic (OCR, DB, WhatsApp)
+├── models.py        # Pydantic Schemas
+└── tasks/           # Background Schedulers
+scripts/
+└── init_db.py       # Database Schema Setup
+render.yaml          # Infrastructure as Code
+```
+
+## License
+MIT License - see LICENSE file for details
+and i have hosted the backend on render this is the link
+https://olive-backend-bly2.onrender.com/api/docs
